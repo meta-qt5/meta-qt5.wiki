@@ -64,7 +64,7 @@ here is example:
      QT_INSTALL_BINS/raw:/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/bin
      QT_INSTALL_BINS/get:/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/bin
 
-It gets a bit more complicated because we patch qmake to respect QT_CONF_PATH variable when looking for qt.conf.
+It gets a bit more complicated because we patch qmake to respect QT_CONF_PATH variable when looking for qt.conf. Which sounds good (we don't need to care where qmake is, but in qtbase there is relative prefix '..' in EffectivePaths and that is applied to qmake location).
 
 # Paths
 There are 4 names of each, I'll write them in this order
