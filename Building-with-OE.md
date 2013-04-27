@@ -97,3 +97,27 @@ It's not clear what should go where and mapping between variable names used in O
 	CFG_SYSROOT empty by default                              -sysroot         Sysroot            ${STAGING_DIR_TARGET}
 	PLATFORM      QMAKE_SPEC                                  -platform        HostSpec           ${OE_QMAKESPEC} 
 	XPLATFORM     QMAKE_XSPEC                                 -xplatform       TargetSpec         ${OE_XQMAKESPEC}
+
+# Possible sstate issues
+build/src/corelib/global/qconfig.cpp is generated with full paths
+	$ strings build/bin/qmake  | grep sysroot
+	qt_prfxpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr
+	qt_docspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/share/doc/qt5
+	qt_hdrspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/include/qt5
+	qt_libspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib
+	qt_lbexpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib/libexec
+	qt_binspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5
+	qt_plugpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib/plugins
+	qt_impspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib/imports
+	qt_qml2path=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib/qml
+	qt_adatpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib
+	qt_datapath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/share/qt5
+	qt_trnspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/share/qt5/translations
+	qt_xmplpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/examples
+	qt_tstspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/tests
+	qt_ssrtpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux
+	qt_hpfxpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr
+	qt_hbinpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5
+	qt_hdatpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib
+
+we shouldn't ever use these values as long as we provide qt.conf which overrides them, but maybe it would be safer to patch configure to generate some invalid values and make qmake fail when it's used without qt.conf.
