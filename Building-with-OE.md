@@ -65,3 +65,35 @@ here is example:
      QT_INSTALL_BINS/get:/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/bin
 
 It gets a bit more complicated because we patch qmake to respect QT_CONF_PATH variable when looking for qt.conf.
+
+# Paths
+There are 4 names of each, I'll write them in this order
+* qmake variable + default value
+* configure parameter
+* qt.conf variable
+* OE variable
+
+It's not clear what should go where and mapping between variable names used in OE and qmake is not so simple 
+
+	QT_INSTALL_PREFIX="$outpath"                              -prefix          Prefix             ${prefix}  
+	QT_INSTALL_HEADERS="$QT_INSTALL_PREFIX/include"           -headerdir       Headers            ${includedir}/${QT_DIR_NAME}
+	QT_INSTALL_LIBS="$QT_INSTALL_PREFIX/lib"                  -libdir          Libraries          ${libdir}
+	QT_INSTALL_ARCHDATA="$QT_INSTALL_PREFIX"                  -archdatadir     ArchData           ${libdir}/${QT_DIR_NAME}
+	QT_INSTALL_DATA="$QT_INSTALL_PREFIX"                      -datadir         Data               ${libdir}/${QT_DIR_NAME}
+	QT_INSTALL_BINS="$QT_INSTALL_PREFIX/bin"                  -bindir          Binaries           ${bindir}/${QT_DIR_NAME}
+	QT_INSTALL_LIBEXECS="$QT_INSTALL_ARCHDATA/libexec"        -libexecdir      LibraryExecutables ${libdir}/${QT_DIR_NAME}/libexec
+	QT_INSTALL_PLUGINS="$QT_INSTALL_ARCHDATA/plugins"         -plugindir       Plugins            ${libdir}/${QT_DIR_NAME}/plugins
+	QT_INSTALL_IMPORTS="$QT_INSTALL_ARCHDATA/imports"         -importdir       Imports            ${libdir}/${QT_DIR_NAME}/imports
+	QT_INSTALL_QML="$QT_INSTALL_ARCHDATA/qml"                 -qmldir          Qml2Imports        ${libdir}/${QT_DIR_NAME}/qml
+	QT_INSTALL_TRANSLATIONS="$QT_INSTALL_DATA/translations"   -translationdir  Translations       ${datadir}/${QT_DIR_NAME}/translations
+	QT_INSTALL_DOCS="$QT_INSTALL_DATA/doc"                    -docdir          Documentation      ${docdir}/${QT_DIR_NAME}
+	QT_INSTALL_SETTINGS="$QT_INSTALL_PREFIX/etc/xdg"  -sysconfdir|settingsdir  Settings           ${sysconfdir}/${QT_DIR_NAME}
+	QT_INSTALL_EXAMPLES="$QT_INSTALL_PREFIX/examples"         -examplesdir     Examples           ${datadir}/${QT_DIR_NAME}/examples
+	QT_INSTALL_TESTS="$QT_INSTALL_PREFIX/tests"               -testsdir        Tests              ${datadir}/${QT_DIR_NAME}/tests
+	QT_HOST_PREFIX="$QT_INSTALL_PREFIX"                       -hostprefix      HostPrefix         empty
+	QT_HOST_BINS="$QT_HOST_PREFIX/bin"                        -hostbindir      HostBinaries       ${bindir}/${QT_DIR_NAME}
+	QT_HOST_DATA="$QT_HOST_PREFIX" or "$QT_INSTALL_ARCHDATA"  -hostdatadir     HostData           ${libdir}/${QT_DIR_NAME}
+	QT_EXTERNAL_HOST_BINS empty by default                -external-hostbindir ExternalHostBinaries  ${STAGING_BINDIR_NATIVE}/${QT_DIR_NAME}
+	CFG_SYSROOT empty by default                              -sysroot         Sysroot            ${STAGING_DIR_TARGET}
+	PLATFORM      QMAKE_SPEC                                  -platform        HostSpec           ${OE_QMAKESPEC} 
+	XPLATFORM     QMAKE_XSPEC                                 -xplatform       TargetSpec         ${OE_XQMAKESPEC}
