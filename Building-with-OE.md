@@ -1,0 +1,66 @@
+
+# mkspecs platform linux-oe-g++
+Used to read most setting dynamically from shell environment
+
+qmake5_base.bbclass exports variables like
+* export OE_QMAKE_COMPILER = "${CC}"
+* export OE_QMAKE_CC = "${CC}"
+* export OE_QMAKE_CFLAGS = "${CFLAGS}"
+* export OE_QMAKE_CXX = "${CXX}"
+* export OE_QMAKE_CXXFLAGS = "${CXXFLAGS}"
+* export OE_QMAKE_LINK = "${CXX}"
+* export OE_QMAKE_LDFLAGS = "${LDFLAGS}"
+* export OE_QMAKE_AR = "${AR}"
+* export OE_QMAKE_STRIP = "echo"
+* export QT_CONF_PATH = "${WORKDIR}/qt.conf"
+And linux-oe-g++ is using them when building component, this needs to be expanded only when building component, not when building qtbase, because if some component is setting e.g. ARM_INSTRUCTION_SET = "arm", then it needs to be respected in this component and only in this component (not inherited from *FLAGS used when building qtbase).
+
+# -external-hostbindir parameter
+Cross-compilation as supported in upstream means, that host tools (qmake, uic, moc, ...) are built with platform set by -platform and then they are used for target build -xplatform. In OE we want to build host tools by separate qtbase-native recipe and then skip building tools in target recipe. This parameter says where to find host tools and also skips creating qt_tool_$${MODULE}.pri files which are normally used to add paths to tools just after they are built (we want to use tools from qtbase-native even after building tools for target).
+
+# qt.conf override
+to support parallel installation of qt4x11 and qt4e we're generating qt.conf file which sets different paths for those 2 variants, problem is that newer qmake supports sysroot and updating paths based on sysroot value doesn't seem to work well with our paths explicitly set in qt.conf
+
+# /raw, /get variables
+I haven't found it mentioned in any documentation, so I'll describe it here (for myself if I forget later)
+qmake properties are defined in qmake/property.cpp
+Each property has also property/get and property/raw variant (raw can be disabled by 3rd parameter in propList array set to true, only QT_INSTALL_* have it enabled)
+
+* property/get is QLibraryInfo::rawLocation(propList[i].loc, QLibraryInfo::EffectivePaths);
+* property/raw is QLibraryInfo::rawLocation(propList[i].loc, QLibraryInfo::FinalPaths);
+* property is the same as property/raw for properties with /raw disabled
+* property is QLibraryInfo::location(propList[i].loc); with /raw enabled
+
+rawLocation is supported only when QT_BOOTSTRAPPED is defined, otherwise it works like QLibraryInfo::location()
+
+    // Logic for choosing the right data source: if EffectivePaths are requested
+    // and qt.conf with that section is present, use it, otherwise fall back to
+    // FinalPaths. For FinalPaths, use qt.conf if present and contains not only
+    // [EffectivePaths], otherwise fall back to builtins.
+
+Be aware that configure generates qt.conf in ${B}/bin and qmake is looking for qt.conf in path relative to location of qmake, so it's different to call /OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/qmake (OE_QMAKE_QMAKE variable) and creating symlink "ln -sf ${OE_QMAKE_QMAKE} ${B}/bin/qmake" and running ${B}/bin/qmake.
+
+here is example:
+     $ cat bin/qt.conf 
+     [EffectivePaths]
+     Prefix=..
+
+     [Paths]
+     ExternalHostBinaries=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5
+     Sysroot=/OE/oe-core/tmp-eglibc/sysroots/qemuarm
+
+     $ bin/qmake -query | grep QT_INSTALL_BINS
+     QT_INSTALL_BINS:/OE/oe-core/tmp-eglibc/sysroots/qemuarm/OE/oe-core/tmp-eglibc/work/armv5te-oe-linux-gnueabi/qtbase/5.0.0-r0.0/build/bin/bin
+     QT_INSTALL_BINS/raw:/OE/oe-core/tmp-eglibc/work/armv5te-oe-linux-gnueabi/qtbase/5.0.0-r0.0/build/bin/bin
+     QT_INSTALL_BINS/get:/OE/oe-core/tmp-eglibc/work/armv5te-oe-linux-gnueabi/qtbase/5.0.0-r0.0/build/bin
+
+     $ /OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/qmake -query | grep QT_INSTALL_BINS
+     QT_INSTALL_BINS:/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/bin
+
+     $ cp bin/qt.conf /OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/
+     OE @ ~/oe-core/tmp-eglibc/work/armv5te-oe-linux-gnueabi/qtbase/5.0.0-r0.0/build $ /OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/qmake -query | grep QT_INSTALL_BINS
+     QT_INSTALL_BINS:/OE/oe-core/tmp-eglibc/sysroots/qemuarm/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/bin
+     QT_INSTALL_BINS/raw:/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/qt5/bin
+     QT_INSTALL_BINS/get:/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/bin/bin
+
+It gets a bit more complicated because we patch qmake to respect QT_CONF_PATH variable when looking for qt.conf.
