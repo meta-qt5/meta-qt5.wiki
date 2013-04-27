@@ -1,3 +1,4 @@
+Some tricky details about how we build qtbase in OE
 
 # mkspecs platform linux-oe-g++
 Used to read most setting dynamically from shell environment
