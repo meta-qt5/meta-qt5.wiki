@@ -14,6 +14,7 @@ qmake5_base.bbclass exports variables like
 * export OE_QMAKE_AR = "${AR}"
 * export OE_QMAKE_STRIP = "echo"
 * export QT_CONF_PATH = "${WORKDIR}/qt.conf"
+
 And linux-oe-g++ is using them when building component, this needs to be expanded only when building component, not when building qtbase, because if some component is setting e.g. ARM_INSTRUCTION_SET = "arm", then it needs to be respected in this component and only in this component (not inherited from *FLAGS used when building qtbase).
 
 # -external-hostbindir parameter
