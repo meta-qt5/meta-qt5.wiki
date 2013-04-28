@@ -100,6 +100,7 @@ It's not clear what should go where and mapping between variable names used in O
 
 # Possible sstate issues
 build/src/corelib/global/qconfig.cpp is generated with full paths
+
 	$ strings build/bin/qmake  | grep sysroot
 	qt_prfxpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr
 	qt_docspath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/share/doc/qt5
@@ -121,3 +122,10 @@ build/src/corelib/global/qconfig.cpp is generated with full paths
 	qt_hdatpath=/OE/oe-core/tmp-eglibc/sysroots/x86_64-linux/usr/lib
 
 we shouldn't ever use these values as long as we provide qt.conf which overrides them, but maybe it would be safer to patch configure to generate some invalid values and make qmake fail when it's used without qt.conf.
+
+# Bad paths in .la and .pc files
+mkspecs/features/qt_module.prf defines replacements for .la/.pc/.prl files
+Unfortunately it also removes defined SYSROOT so we end up with -L/usr/lib and -I/usr/include in .pc and .la files. Assuming that .prl can handle SYSROOT correctly, I'll patch qt_module.prf to replace only SYSROOT with '=' in .la, and $$rplbase/include with "$includedir" + $$rplbase/lib with "$libdir" for .pc.
+
+OK, so .prl are not "relocatable", but we can replace $$rplbase there with $$SYSROOT and add 
+SSTATE_SCAN_FILES += "*.pri *.prl" for sstate to make them correct.
