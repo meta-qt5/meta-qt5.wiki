@@ -127,5 +127,5 @@ we shouldn't ever use these values as long as we provide qt.conf which overrides
 mkspecs/features/qt_module.prf defines replacements for .la/.pc/.prl files
 Unfortunately it also removes defined SYSROOT so we end up with -L/usr/lib and -I/usr/include in .pc and .la files. Assuming that .prl can handle SYSROOT correctly, I'll patch qt_module.prf to replace only SYSROOT with '=' in .la, and $$rplbase/include with "$includedir" + $$rplbase/lib with "$libdir" for .pc.
 
-OK, so .prl are not "relocatable", but we can replace $$rplbase there with $$SYSROOT and add 
-SSTATE_SCAN_FILES += "*.pri *.prl" for sstate to make them correct.
+OK, so .prl are not "relocatable", qtdeclarative is showing couple of "is unsafe for cross-compilation" warnings, because we get -L/usr/lib from .prl files. We can replace $$rplbase there with $$SYSROOT and add 
+SSTATE_SCAN_FILES += "*.pri *.prl" for sstate to make them correct when reused from sstate on different path.
