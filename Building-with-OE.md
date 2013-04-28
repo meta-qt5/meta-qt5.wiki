@@ -80,7 +80,7 @@ It's not clear what should go where and mapping between variable names used in O
 	QT_INSTALL_HEADERS="$QT_INSTALL_PREFIX/include"           -headerdir       Headers            ${includedir}/${QT_DIR_NAME}
 	QT_INSTALL_LIBS="$QT_INSTALL_PREFIX/lib"                  -libdir          Libraries          ${libdir}
 	QT_INSTALL_ARCHDATA="$QT_INSTALL_PREFIX"                  -archdatadir     ArchData           ${libdir}/${QT_DIR_NAME}
-	QT_INSTALL_DATA="$QT_INSTALL_PREFIX"                      -datadir         Data               ${libdir}/${QT_DIR_NAME}
+	QT_INSTALL_DATA="$QT_INSTALL_PREFIX"                      -datadir         Data               ${datadir}/${QT_DIR_NAME}
 	QT_INSTALL_BINS="$QT_INSTALL_PREFIX/bin"                  -bindir          Binaries           ${bindir}/${QT_DIR_NAME}
 	QT_INSTALL_LIBEXECS="$QT_INSTALL_ARCHDATA/libexec"        -libexecdir      LibraryExecutables ${libdir}/${QT_DIR_NAME}/libexec
 	QT_INSTALL_PLUGINS="$QT_INSTALL_ARCHDATA/plugins"         -plugindir       Plugins            ${libdir}/${QT_DIR_NAME}/plugins
