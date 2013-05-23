@@ -130,3 +130,18 @@ Unfortunately it also removes defined SYSROOT so we end up with -L/usr/lib and -
 
 OK, so .prl are not "relocatable", qtdeclarative is showing couple of "is unsafe for cross-compilation" warnings, because we get -L/usr/lib from .prl files. We can replace $$rplbase there with $$SYSROOT and add 
 SSTATE_SCAN_FILES += "*.pri *.prl" for sstate to make them correct when reused from sstate on different path.
+
+# Bad include paths and build failing to find qt5 headers
+It's because using qt5 prefix for components outside qt5 (which are using qmake for builds, but do not include qt5(-native).inc) a is opt-in instead of opt-out.
+
+See
+https://github.com/meta-qt5/meta-qt5/commit/d8314098bf945b4db15302d47eae1d6fc2df882c
+and
+https://github.com/meta-qt5/meta-qt5/commit/4c197c6223a1c878dfa8c0277a91021c68091a93
+
+You can put this in your recipe:
+
+OE_QMAKE_PATH_HEADERS = "${OE_QMAKE_PATH_QT_HEADERS}"
+
+It would be nice to have better separation between install paths and 
+paths for -I.
