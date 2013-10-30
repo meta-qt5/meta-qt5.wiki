@@ -11,4 +11,9 @@ tasslehoff, lumag, ftonello
 
 ./#oe/2013-10-08.log:12:54 < tasslehoff> woglinde: there may be a lot of pebkac here. meta-qt5 has no recipe for an sdk, so I'm trying to fix it myself. have added libs and include files, but not gotten the tools (qmake, moc, uic) in place yet.
 
+#e-mails:
+Gokul Sivasankaran Kartha, Emanuele Placidi, Mylene Josserand, Tasslehoff Kjappfot (also on #oe), Kåre Särs
+
+#why not me
 I would like to state here, that I'm not going to work on this, but I would be very happy to review/merge patches for it. There are already couple of people working on it and I wasn't using SDK with qt4 so I'm not the right person to verify that it works at least as good as qt4 version did in work-flows people use (e.g. from qtbuilder).
+
