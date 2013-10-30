@@ -1,7 +1,7 @@
 People who are working on or shown interest in adding SDK support to meta-qt5:
 
 #yocto@freenode:
-gjohnson, fenrig, lpapp
+gjohnson, fenrig, lpapp, slips
 
 ./#yocto/2013-09-12.log:21:23 < gjohnson> I think I might be close to having a working qt5 nativesdk.  The problem is qmake isn't getting relocated correctly. I used the qmake from ${STAGING_BINDIR_NATIVE}/${QT_DIR_NAME}/qmake.  Here is the error when I run qmake and the output of ldd on qmake and moc which works, http://pastebin.com/LKecSwc5.  How can I solve this issue?
 
