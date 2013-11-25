@@ -14,6 +14,9 @@ tasslehoff, lumag, ftonello
 #e-mails:
 Gokul Sivasankaran Kartha, Emanuele Placidi, Mylene Josserand, Tasslehoff Kjappfot (also on #oe), Kåre Särs
 
+# pull-request for review
+https://github.com/meta-qt5/meta-qt5/pull/33
+
 #why not me
 I would like to state here, that I'm not going to work on this, but I would be very happy to review/merge patches for it. There are already couple of people working on it and I wasn't using SDK with qt4 so I'm not the right person to verify that it works at least as good as qt4 version did in work-flows people use (e.g. from qtbuilder).
 
