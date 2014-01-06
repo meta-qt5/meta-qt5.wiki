@@ -1,3 +1,7 @@
+http://lists.openembedded.org/pipermail/openembedded-devel/2013-November/093250.html
+
+was merged into master.
+
 People who are working on or shown interest in adding SDK support to meta-qt5:
 
 #yocto@freenode:
